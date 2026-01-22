@@ -1,35 +1,45 @@
-# 🚀 Full-Stack Agentic RAG Application with Docling, LangChain & PostgreSQL
+# 🤖 RAG Multi-Bot Platform
 
-A complete full-stack application featuring a **FastAPI backend** and **React frontend** for intelligent document chat using RAG (Retrieval-Augmented Generation). Also includes a CLI interface for quick testing.
+A complete **multi-bot chatbot platform** with **FastAPI backend**, **React admin dashboard**, and **embeddable widget** for intelligent document chat using RAG (Retrieval-Augmented Generation).
 
-> **Quick Navigation:**  
-> [🎯 Overview](#-overview) • [🚀 Quick Start](#-quick-start---full-stack-web-application) • [💻 CLI Mode](#-alternative-cli-mode-quick-testing) • [📡 API Endpoints](#-api-endpoints) • [🐛 Troubleshooting](#-troubleshooting) • [📚 Learn More](#-learn-more--resources)
+> **👉 Quick Navigation:**  
+> [🎯 Prerequisites](#-prerequisites) • [🚀 Quick Start](#-quick-start) • [🌐 Widget](#-embeddable-widget) • [📡 API](#-api-endpoints) • [⚙️ Configuration](#-configuration)
 
-## 📖 Overview
+## ✨ Features
 
-This application allows users to:
-- 📤 **Upload documents** via beautiful web interface (PDF, DOCX, MD, HTML, TXT, MP3, WAV)
-- 🤖 **Chat with documents** using AI-powered question answering
-- 🔍 **Get intelligent answers** with source citations
-- 📊 **Manage documents** and view database statistics
-- 💻 **Use CLI mode** for quick document queries
+- 🤖 **Create unlimited chatbots** - each with isolated knowledge
+- 🔐 **Admin dashboard** - manage all bots from one interface  
+- 📋 **Unique embed codes** - each bot has its own credentials
+- 🔒 **Bot isolation** - separate vector embeddings per bot
+- 📤 **Upload documents** - PDF, DOCX, MD, HTML, TXT, MP3, WAV
+- 🌐 **Ingest from URLs** - Extract content from any website
+- 🤖 **Chat with AI** - Intelligent answers with source citations
+- 📊 **Document management** - Upload, list, delete per bot
+- 🌐 **Embeddable widget** - Add to any website with 2 lines of code
+- 📈 **Usage tracking** - Monitor conversations per bot
 
 **Tech Stack:**
-- **Backend**: FastAPI + LangChain + PostgreSQL (pgvector)
-- **Frontend**: React + Vite with modern UI
+- **Backend**: FastAPI + LangChain + PostgreSQL (pgvector) + SQLite
+- **Admin Dashboard**: React + Vite
+- **Widget**: React with Shadow DOM isolation
 - **AI**: OpenAI GPT-4o-mini + text-embedding-3-small
-- **Document Processing**: Docling (supports multiple formats including audio)
+- **Document Processing**: Docling
+- **Package Management**: uv (fast Python package installer)
 
 ## 🏗️ Architecture
 
 ```
 ┌─────────────┐         ┌──────────────┐         ┌─────────────┐
 │   React     │────────▶│   FastAPI    │────────▶│  PostgreSQL │
-│  Frontend   │  HTTP   │   Backend    │  SQL    │  + pgvector │
-└─────────────┘         └──────────────┘         └─────────────┘
-                              │
-                              │
-                        ┌─────▼──────┐
+│   Admin     │  HTTP   │   Backend    │  SQL    │  + pgvector │
+│  Dashboard  │         │              │         └─────────────┘
+└─────────────┘         └──────────────┘
+                              │                   ┌─────────────┐
+┌─────────────┐               │                   │   SQLite    │
+│  Embeddable │───────────────┤──────────────────▶│ Bot Configs │
+│   Widget    │  HTTP         │                   │ Conversations│
+│(Any Website)│               │                   └─────────────┘
+└─────────────┘         ┌─────▼──────┐
                         │  LangChain │
                         │   Agent    │
                         └─────┬──────┘
@@ -43,571 +53,549 @@ This application allows users to:
 **Key Components:**
 - **Docling**: Advanced document parser supporting multiple formats
 - **LangChain**: Framework for building the agent and orchestrating RAG workflow
-- **PostgreSQL + pgvector**: Vector database running in Docker
+- **PostgreSQL + pgvector**: Vector database for embeddings (with bot_id filtering)
+- **SQLite**: Bot configurations, conversations, and admin sessions
 - **OpenAI**: Embeddings (text-embedding-3-small) and LLM (gpt-4o-mini)
 - **FastAPI**: REST API backend with automatic documentation
-- **React**: Modern, responsive frontend interface
+- **React**: Modern admin dashboard and embeddable widget
+- **uv**: Ultra-fast Python package installer and resolver
 
 ## 📋 Prerequisites
 
 - **Python**: 3.13 or higher
-- **Node.js**: 18+ and npm (for frontend)
+- **Node.js**: 18+ and npm
 - **Docker**: For running PostgreSQL with pgvector
 - **OpenAI API Key**: For embeddings and language model
-- **Poetry** or **uv**: For dependency management (optional but recommended)
+- **uv**: Fast Python package installer (recommended)
 
 ---
 
-## 🚀 Quick Start - Full-Stack Web Application
+## 🚀 Quick Start
 
-### 1️⃣ Clone and Setup Environment
+### Step 1: Install uv
 
 ```bash
-git clone <your-repo-url>
-cd rag_langchain_docling_postgres
+# macOS/Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Or with pip
+pip install uv
 ```
 
-Create `.env` file:
+### Step 2: Setup Environment
 
+**Create `.env` file:**
 ```bash
-# OpenAI Configuration
 OPENAI_API_KEY="your-openai-api-key-here"
-
-# Document Processing
 RAW_DOCUMENTS_DIR="documents/raw"
-
-# PostgreSQL Configuration
 POSTGRES_USER=raguser
 POSTGRES_PASSWORD=ragpass
 POSTGRES_DB=ragdb
 POSTGRES_PORT=5555
-
-# Optional: LangSmith Tracing
-LANGSMITH_TRACING=true
-LANGSMITH_API_KEY="your-langsmith-key"
-LANGSMITH_PROJECT="agentic-rag"
 ```
 
-### 2️⃣ Start PostgreSQL Database
+### Step 3: Start Database
 
 ```bash
 docker compose up -d
 ```
 
-Enable pgvector extension:
+### Step 4: Install Python Dependencies
 
 ```bash
-docker exec -it <container_name> psql -U raguser -d ragdb -c "CREATE EXTENSION IF NOT EXISTS vector;"
-```
-
-Find `<container_name>` using `docker ps`.
-
-### 3️⃣ Setup Python Environment
-
-Create and activate virtual environment:
-
-```bash
+# Install dependencies with uv (fast!)
 uv sync
-python -m venv .venv
-source .venv/bin/activate  # On macOS/Linux
-# .venv\Scripts\activate  # On Windows
+or 
+uv pip install -r requirements.txt
 ```
-
-Install dependencies:
-
 ```bash
-pip install -r requirements.txt
-# or
-uv sync
-```
 
-### 4️⃣ Start Backend Server
-
-**Terminal 1 - Backend:**
-```bash
-uvicorn backend.app:app --reload --host 0.0.0.0 --port 8000
-```
-
-Backend will be available at: **http://localhost:8000**  
-API documentation: **http://localhost:8000/docs**
-
-### 5️⃣ Setup and Start Frontend
-
-**Terminal 2 - Frontend:**
-```bash
 source .venv/bin/activate
-cd frontend
+
+```
+### Step 5: Start Multi-Bot Backend
+
+**Terminal 1:**
+```bash
+python main_multibot.py
+```
+
+✅ Backend ready at: **http://localhost:8000**  
+📖 API docs: **http://localhost:8000/docs**
+
+### Step 6: Start Admin Dashboard
+
+**Terminal 2:**
+```bash
+cd admin
 npm install
 npm run dev
 ```
 
-Frontend will be available at: **http://localhost:5173**
+✅ Admin Dashboard ready at: **http://localhost:5174**
 
-### 6️⃣ Use the Application! 🎉
+### Step 7: Login & Create Your First Bot! 🎉
 
-1. Open **http://localhost:5173** in your browser
-2. Click the **Upload** button in the sidebar
-3. Select documents (PDF, DOCX, MD, HTML, TXT, MP3, WAV)
-4. Start chatting with your documents!
+1. **Open** http://localhost:5174
+2. **Login** with default credentials:
+   - Username: `admin`
+   - Password: `admin123`
+3. **Click "Create Bot"**
+4. **Fill in details:**
+   - Bot name
+   - Knowledge source (URL or text)
+5. **Click "Ingest Content"** to process
+6. **Test** with 💬 icon
+7. **Get embed code** with 📋 icon
 
-**Example Questions:**
-- "What are the main topics discussed in these documents?"
-- "Summarize the key findings"
-- "What recommendations are made?"
-- "Compare the information from different sources"
+**Try asking your bot:**
+- "What are the main topics?"
+- "Summarize the key points"
+- "What does this say about X?"
 
 ---
 
-## 💻 Alternative: CLI Mode (Quick Testing)
+## 🤖 Multi-Bot Platform Features
 
-If you prefer command-line interaction or want to test quickly without the web interface:
+### Platform Capabilities
 
-### 1. Process Documents (One-time)
+### Platform Capabilities
 
-```bash
-python load_chunk_embed_ingest.py
-# or
-uv run load_chunk_embed_ingest.py
+**Admin Dashboard:**
+- 🔐 Secure login (change password in [backend/auth.py](backend/auth.py))
+- 🤖 Create/edit/delete unlimited bots
+- 📊 Bot testing interface
+- 📋 Copy embed codes for each bot
+- 🎨 Customize colors, messages, positions per bot
+
+**Bot Isolation:**
+- Each bot has unique `bot_id` + `api_key`
+- Separate vector embeddings (filtered by `bot_id`)
+- Independent conversations and message history
+- Usage tracking per bot
+
+**Embed Multiple Bots:**
+```html
+<!-- Bot 1 on your homepage -->
+<script src="http://localhost:5173/widget.js"></script>
+<script>
+  RagChatWidget.init({
+    botId: "bot-id-1",
+    apiKey: "api-key-1",
+    apiUrl: "http://localhost:8000"
+  });
+</script>
+
+<!-- Bot 2 on your docs page (different website) -->
+<script src="http://localhost:5173/widget.js"></script>
+<script>
+  RagChatWidget.init({
+    botId: "bot-id-2",
+    apiKey: "api-key-2",
+    apiUrl: "http://localhost:8000"
+  });
+</script>
 ```
 
-This will process all documents in `documents/raw/` and store them in the database.
+### Database Architecture
 
-### 2. Run CLI Chat Interface
+**SQLite** (`data/chatbots.db`):
+- Bot configurations and settings
+- Conversations and message history
+- Admin authentication sessions
 
-```bash
-python main.py
-# or
-uv run main.py
-```
+**PostgreSQL + pgvector**:
+- Document embeddings with `bot_id` filtering
+- Vector similarity search per bot
+- Scalable and performant
 
-You'll see an interactive prompt:
+### Key Files
 
-```
-============================================================
-Welcome to the Agentic RAG Application!
-============================================================
-Ask questions about your financial documents and reports.
-Type 'exit' or 'quit' to end the session.
-
-Your question: What is the mission of the company?
-```
+- [main_multibot.py](main_multibot.py) - Multi-bot FastAPI server
+- [backend/models.py](backend/models.py) - Bot, Conversation, Message, AdminSession models
+- [backend/routes/admin.py](backend/routes/admin.py) - Admin API (bot CRUD, auth)
+- [backend/routes/public.py](backend/routes/public.py) - Public API (chat with bot_id)
+- [backend/bot_services.py](backend/bot_services.py) - Bot-scoped RAG services
+- [admin/](admin/) - React admin dashboard
 
 ---
 
 ## 📡 API Endpoints
 
-The FastAPI backend provides the following REST endpoints:
+### Health Check
+- `GET /health` - Service health status with database stats
 
-### Health & Stats
-- `GET /` - Health check
-- `GET /health` - Detailed health status with database stats
-- `GET /api/stats` - Database statistics (document count, chunks, etc.)
+### Admin API (Authentication Required)
+- `POST /api/admin/login` - Admin login
+- `GET /api/admin/bots` - List all bots
+- `POST /api/admin/bots` - Create new bot
+- `PUT /api/admin/bots/{id}` - Update bot
+- `DELETE /api/admin/bots/{id}` - Delete bot
+- `POST /api/admin/bots/{id}/ingest` - Ingest content for specific bot
+- `POST /api/admin/bots/{id}/test` - Test chat with bot
 
-### Document Management
-- `POST /api/upload` - Upload and process documents (multipart/form-data)
-- `GET /api/documents` - List all uploaded documents
-- `DELETE /api/documents/{filename}` - Delete a specific document
+### Public API (Bot Credentials Required)
+- `POST /api/public/chat` - Chat with specific bot (requires botId + apiKey)
 
-### Chat
-- `POST /api/chat` - Send a message and get AI response with sources
+**Example Chat Request:**
+```bash
+curl -X POST http://localhost:8000/api/public/chat \
+  -H "Content-Type: application/json" \
+  -d '{
+    "botId": "your-bot-id",
+    "apiKey": "your-api-key",
+    "message": "Hello, what can you help me with?"
+  }'
+```
 
 **Interactive API Documentation:**
 - Swagger UI: **http://localhost:8000/docs**
 - ReDoc: **http://localhost:8000/redoc**
 
-## � Troubleshooting
+---
 
-### Database Issues
+## 🌐 Embeddable Widget
 
-**Connection Error / Password Authentication Failed:**
+Turn your chatbots into embeddable widgets that work on **any website** with just 2 lines of code! Perfect for customer support, documentation help, or interactive assistance.
+
+### ✨ Widget Features
+
+- 🎨 **Fully Customizable** - Colors, position, messages, bot name
+- 🔒 **CSS Isolation** - Shadow DOM prevents conflicts with host site
+- 💾 **Conversation Persistence** - Messages saved in localStorage
+- 📱 **Mobile Responsive** - Works perfectly on all devices
+- ⚡ **Lightweight** - Only ~50KB gzipped
+- 🌐 **Universal** - Embed on any HTML page
+- 🤖 **Multi-Bot Support** - Each widget connects to specific bot
+
+### 🚀 Widget Setup
+
+#### Step 1: Build the Widget
+
+**Terminal 3:**
 ```bash
-# Ensure you're using psycopg (v3), not psycopg2
-pip install psycopg
-
-# Check PostgreSQL is running
-docker ps
-
-# Verify connection string in .env
-```
-
-**Missing pgvector Extension:**
-```bash
-docker exec -it <container_name> psql -U raguser -d ragdb -c "CREATE EXTENSION vector;"
-```
-
-**Version Incompatibility:**
-```bash
-# Clean Docker volume and restart
-docker-compose down -v
-docker-compose up -d
-```
-
-### Backend Issues
-
-**Port Already in Use (8000):**
-```bash
-# Change port when starting backend
-uvicorn backend.app:app --port 8001
-
-# Or edit backend/app.py
-```
-
-**Import Errors:**
-```bash
-# Make sure you're in the project root and venv is activated
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-### Frontend Issues
-
-**Port Already in Use (5173):**
-```bash
-# Edit frontend/vite.config.js and change the port
-```
-
-**CORS Errors:**
-```bash
-# Ensure backend CORS settings include frontend URL
-# Check backend/app.py CORSMiddleware configuration
-# Default: ["http://localhost:5173", "http://localhost:3000"]
-```
-
-**Module Not Found:**
-```bash
-cd frontend
+cd widget
 npm install
-```
-
-### Document Processing Issues
-
-**Files Not Processing:**
-- Check file format is supported (PDF, DOCX, MD, HTML, TXT, MP3, WAV)
-- Verify OpenAI API key is valid and has credits
-- Check backend terminal for detailed error logs
-- Ensure documents directory exists and is readable
-
-**Audio Files Failing:**
-- Requires FFmpeg for audio processing
-- Install: `brew install ffmpeg` (macOS) or equivalent for your OS
-
----
-
-## 🧪 Development & Testing
-
-### Run in Development Mode
-
-**Backend with auto-reload:**
-```bash
-uvicorn backend.app:app --reload
-```
-
-**Frontend with HMR (Hot Module Replacement):**
-```bash
-cd frontend
-npm run dev
-```
-
-### Test the API
-
-Use the interactive API docs:
-- **Swagger UI**: http://localhost:8000/docs
-- **ReDoc**: http://localhost:8000/redoc
-
-Or use curl:
-```bash
-# Health check
-curl http://localhost:8000/health
-
-# Upload file
-curl -X POST -F "files=@document.pdf" http://localhost:8000/api/upload
-
-# Chat
-curl -X POST http://localhost:8000/api/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message": "What is this about?"}'
-
-# Get stats
-curl http://localhost:8000/api/stats
-```
-
-### Learning Resources - Jupyter Notebooks
-
-For step-by-step learning and experimentation:
-- [part_one_docking_langchaindoc_postgres.ipynb](notebooks/part_one_docking_langchaindoc_postgres.ipynb) - Document processing pipeline
-- [part_two_agentic_rag.ipynb](notebooks/part_two_agentic_rag.ipynb) - Agentic RAG implementation
-
----
-
-## 🚀 Production Deployment
-
-### Backend Deployment
-
-```bash
-# Install production server
-pip install gunicorn
-
-# Run with Gunicorn (4 workers)
-gunicorn backend.app:app -w 4 -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000
-```
-
-### Frontend Deployment
-
-```bash
-cd frontend
 npm run build
-
-# Serve the dist/ folder with nginx, Apache, or any static file server
 ```
 
-### Environment Variables for Production
+**Output:** Creates `widget/dist/widget.js` - your embeddable file.
 
-Update `.env` for production:
-- Use strong, unique database passwords
-- Set appropriate CORS origins (your frontend domain)
-- Enable HTTPS
-- Configure proper logging
-- Set up monitoring and error tracking
+**Quick Build Script:**
+```bash
+# Or use the automated setup script from project root
+./setup-widget.sh
+```
 
-### Docker Deployment (Optional)
+#### Step 2: Test Locally with Demo Page
 
-Consider creating a multi-container Docker setup:
-- Backend container (FastAPI)
-- Frontend container (nginx serving static files)
-- Database container (PostgreSQL with pgvector)
-- Use docker-compose for orchestration
+The `widget/demo.html` file is a simple test website where you can paste your bot's embed code and see it in action.
+
+**Quick Test Steps:**
+
+1. **Ensure backend is running:**
+   ```bash
+   # Terminal 1
+   python main_multibot.py
+   ```
+
+2. **Ensure admin dashboard is running:**
+   ```bash
+   # Terminal 2
+   cd admin && npm run dev
+   ```
+
+3. **Create a bot and get embed code:**
+   - Go to http://localhost:5174
+   - Login with admin/admin123
+   - Create a bot and upload content
+   - Click **"Get Embed Code"** button (📋 icon)
+   - Embed code is copied to clipboard!
+
+4. **Paste embed code into demo.html:**
+   - Open `widget/demo.html` in your code editor
+   - Find the section: `<!-- PASTE YOUR EMBED CODE FROM ADMIN DASHBOARD HERE -->`
+   - Paste the embed code you copied
+   - Save the file
+
+5. **Open demo in browser:**
+   ```bash
+   # macOS
+   open widget/demo.html
+   
+   # Linux
+   xdg-open widget/demo.html
+   
+   # Or simply open the file in your browser
+   ```
+
+6. **Test your bot!** - Click the chat button in bottom-right corner
+
+**Example embed code:**
+```html
+<script src="dist/widget.js"></script>
+<script>
+  window.RagChatWidget.init({
+    botId: "your-bot-id",
+    apiKey: "your-api-key",
+    apiUrl: "http://localhost:8000"
+  });
+</script>
+```
+
+#### Step 3: Embed on Your Website
+
+Get the embed code from the admin dashboard or use this template:
+
+```html
+<!-- Add before </body> -->
+<script src="https://your-cdn.com/widget.js"></script>
+<script>
+  RagChatWidget.init({
+    botId: 'your-bot-id',
+    apiKey: 'your-api-key',
+    apiUrl: 'https://your-api.com',
+    accentColor: '#3B82F6',
+    position: 'bottom-right',
+    botName: 'AI Assistant'
+  })
+</script>
+```
+
+**Configuration Options:**
+- `botId` (required) - Your bot's unique ID
+- `apiKey` (required) - Your bot's API key
+- `apiUrl` (required) - Your backend URL
+- `accentColor` - Brand color (hex)
+- `position` - `'bottom-right'`, `'bottom-left'`, `'bottom-center'`
+- `botName` - Bot display name
+- `welcomeMessage` - Greeting text
+- `buttonText` - Button label
+- `showButtonText` - Show/hide label
+
+See [widget/README.md](widget/README.md) for full documentation.
 
 ---
 
-## 📁 Project Structure
+## ⚙️ Configuration
 
-```
-rag_langchain_docling_postgres/
-├── backend/
-│   ├── __init__.py
-│   ├── app.py              # FastAPI application with REST endpoints
-│   └── services.py         # Business logic for processing & chat
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx         # Main React component
-│   │   ├── App.css         # Modern gradient UI styles
-│   │   ├── main.jsx        # Entry point
-│   │   └── index.css       # Global styles
-│   ├── index.html
-│   ├── package.json
-│   ├── vite.config.js
-│   └── README.md
-├── documents/
-│   ├── raw/                # Place initial documents here
-│   └── uploads/            # User-uploaded files (via web UI)
-├── notebooks/
-│   ├── part_one_docking_langchaindoc_postgres.ipynb
-│   └── part_two_agentic_rag.ipynb
-├── agent.py                # LangChain agent configuration
-├── tools.py                # RAG retrieval tool definition
-├── load_chunk_embed_ingest.py  # Document processing pipeline
-├── main.py                 # CLI interface
-├── docker-compose.yml      # PostgreSQL + pgvector + Adminer
-├── setup.sh                # Automated setup script
-├── requirements.txt        # Python dependencies
-├── pyproject.toml          # Project metadata & dependencies
-├── .env                    # Environment variables (create from .env.example)
-└── README.md               # This file
+### Environment Variables
+
+Edit [.env](.env) file:
+```bash
+# OpenAI Configuration
+OPENAI_API_KEY="sk-..."
+
+# PostgreSQL Configuration (for vector embeddings)
+POSTGRES_USER=raguser
+POSTGRES_PASSWORD=ragpass
+POSTGRES_DB=ragdb
+POSTGRES_PORT=5555
+
+# Document Processing
+RAW_DOCUMENTS_DIR="documents/raw"
 ```
 
-## 🔧 Configuration & Customization
+### Admin Credentials
 
-### Backend Configuration
+**Default login** (change in production!):
+- Username: `admin`
+- Password: `admin123`
 
-Edit `backend/app.py` to:
-- **Change CORS origins**: Update `allow_origins` in CORSMiddleware
-- **Modify API routes**: Add new endpoints or change existing ones
-- **Adjust upload limits**: Configure max file size
-
-### Frontend Configuration
-
-Edit `frontend/vite.config.js` to:
-- **Change proxy settings**: Point to different backend URL
-- **Modify dev server port**: Change from default 5173
+**To change password**, edit [backend/auth.py](backend/auth.py):
+```python
+ADMIN_USERNAME = "admin"
+ADMIN_PASSWORD = "your-new-password"  # Change this!
+```
 
 ### Document Processing
 
-Edit `load_chunk_embed_ingest.py` to:
-```python
-all_chunks = process_documents_to_langchain(
-    documents_dir=raw_docs_dir,
-    max_tokens=512  # Adjust chunk size (default: 512)
-)
-```
-
-Or edit the HybridChunker configuration:
+Edit [load_chunk_embed_ingest.py](load_chunk_embed_ingest.py) to adjust chunking:
 ```python
 chunker = HybridChunker(
     tokenizer=tokenizer,
-    max_tokens=512,  # Adjust chunk size
+    max_tokens=512,  # Adjust chunk size (default: 512)
     merge_peers=True  # Merge related chunks
 )
 ```
 
 ### Retrieval Parameters
 
-Modify the number of retrieved documents in `tools.py`:
+Modify number of retrieved documents in [tools.py](tools.py):
 ```python
 retrieved_docs = vectorstore.similarity_search(query, k=3)  # Change k value
 ```
 
-### Database Connection
+---
 
-The vector store connection is configured using environment variables in `.env`:
+## 🐛 Troubleshooting
+
+### Database Connection Error
 ```bash
-CONNECTION_STRING = "postgresql+psycopg://{POSTGRES_USER}:{POSTGRES_PASSWORD}@localhost:{POSTGRES_PORT}/{POSTGRES_DB}"
-```
+# Check PostgreSQL is running
+docker ps
 
-## 📝 Adding Your Own Documents
-
-### Method 1: Web Interface (Recommended)
-
-1. Open **http://localhost:5173**
-2. Click the Upload button
-3. Select your files
-4. Documents are automatically processed and embedded
-
-### Method 2: Place in Directory
-
-1. Place documents (PDF, MD, DOCX, HTML, TXT, MP3, WAV) in `documents/raw/`
-2. Ensure `RAW_DOCUMENTS_DIR` in `.env` points to the correct directory
-3. Run the processing script:
-   ```bash
-   python load_chunk_embed_ingest.py
-   # or
-   uv run load_chunk_embed_ingest.py
-   ```
-4. Documents will be automatically parsed, chunked, embedded, and stored in PostgreSQL
-
-## � Inspecting Your Vector Database
-
-### Using Adminer Web Interface
-
-Access the database console at [http://localhost:8080](http://localhost:8080) to:
-- View all embedded document chunks
-- Inspect metadata and vector embeddings
-- Run custom SQL queries
-- Verify data integrity
-
-### Using SQL Queries
-
-Connect via Adminer or psql and run:
-
-```sql
--- Count total documents
-SELECT COUNT(*) FROM langchain_pg_embedding;
-
--- View sample documents with metadata
-SELECT document, cmetadata 
-FROM langchain_pg_embedding 
-LIMIT 5;
-
--- Check vector dimensions
-SELECT 
-  COUNT(*) as total_docs,
-  array_length(embedding, 1) as embedding_dimension
-FROM langchain_pg_embedding
-LIMIT 1;
-
--- Find documents by source
-SELECT document, cmetadata->>'source' as source_file
-FROM langchain_pg_embedding
-WHERE cmetadata->>'source' LIKE '%company-overview%';
-```
-
-## �🐛 Troubleshooting
-
-### Database Connection Errors
-
-**Error**: `password authentication failed`
-
-**Solution**: Ensure you're using `psycopg` (v3), not `psycopg2`:
-```bash
-pip install psycopg
-```
-
-### Missing pgvector Extension
-
-**Error**: `could not access file "$libdir/vector"`
-
-**Solution**: Enable the extension:
-```bash
+# Enable pgvector extension
 docker exec -it <container_name> psql -U raguser -d ragdb -c "CREATE EXTENSION vector;"
-```
 
-### Version Incompatibility
-
-**Error**: `database files are incompatible with server`
-
-**Solution**: Clean the Docker volume and restart:
-```bash
+# Clean and restart
 docker-compose down -v
 docker-compose up -d
 ```
 
-### Model Not Found
+### Admin Dashboard Won't Load
+```bash
+# Check both services are running
+curl http://localhost:8000/health
+curl http://localhost:5174
 
-**Error**: Model `gpt-5-mini` not found
+# Restart if needed
+# Terminal 1: python main_multibot.py
+# Terminal 2: cd admin && npm run dev
+```
 
-**Note**: Check `agent.py` - the model name might need updating to a valid OpenAI model like `gpt-4o-mini` or `gpt-3.5-turbo`.
+### Port Conflicts
+```bash
+# Kill processes on ports
+lsof -ti:8000 | xargs kill -9  # Backend
+lsof -ti:5174 | xargs kill -9  # Admin dashboard
 
-## 📚 Learn More & Resources
+# Or change ports in main_multibot.py and admin/vite.config.js
+```
 
-### Documentation
-- [Docling](https://github.com/DS4SD/docling) - Document parsing library
-- [LangChain](https://python.langchain.com/) - LLM application framework
-- [FastAPI](https://fastapi.tiangolo.com/) - Modern Python web framework
-- [React](https://react.dev/) - Frontend library
-- [pgvector](https://github.com/pgvector/pgvector) - PostgreSQL vector extension
-- [OpenAI API](https://platform.openai.com/docs) - AI models and embeddings
+### Widget Not Loading
+1. Make sure backend is running: http://localhost:8000
+2. Build widget: `cd widget && npm run build`
+3. Check browser console for errors
+4. Verify botId and apiKey are correct
 
-### Project Features
+### OpenAI API Errors
+- Verify API key in `.env`
+- Check credit balance at https://platform.openai.com
+- Ensure API key has correct permissions
 
-**Full-Stack Application:**
-- ✅ Modern, responsive React UI with gradient design
-- ✅ FastAPI REST API with automatic documentation
-- ✅ Real-time document processing
-- ✅ Source attribution for answers
-- ✅ Document management (upload, list, delete)
-- ✅ Database statistics dashboard
-- ✅ Interactive API docs (Swagger UI)
-- ✅ Docker containerization
-- ✅ Production-ready architecture
+### uv Installation Issues
+```bash
+# Install uv if not already installed
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
-**RAG Pipeline:**
-- ✅ Multi-format document support (PDF, DOCX, MD, HTML, TXT, MP3, WAV)
-- ✅ Intelligent chunking with context preservation
-- ✅ Vector embeddings with OpenAI
-- ✅ Semantic search with pgvector
-- ✅ LangChain agent for intelligent responses
-- ✅ CLI mode for quick testing
+# Or use pip
+pip install uv
 
-## 🤝 Contributing
-
-This is an educational project. Feel free to:
-- Fork and experiment
-- Submit issues and pull requests
-- Share improvements and ideas
-- Use for learning and development
-
-## 📄 License
-
-MIT License - Feel free to use for learning and development
-
-## ✨ Acknowledgments
-
-- Built with [Docling](https://github.com/DS4SD/docling) for document parsing
-- Powered by [LangChain](https://github.com/langchain-ai/langchain) for RAG orchestration
-- Vector storage with [pgvector](https://github.com/pgvector/pgvector)
-- Modern web stack with FastAPI and React
+# Verify installation
+uv --version
+```
 
 ---
 
-**Built with ❤️ using FastAPI, React, LangChain, Docling, and OpenAI**
+## 🚀 Deployment
 
-🌟 **Star this repo if you find it helpful!**
+### Widget Deployment
+```bash
+# 1. Build the widget
+cd widget && npm run build
+
+# 2. Upload widget/dist/widget.js to your CDN
+# (Netlify, Vercel, AWS S3, CloudFlare, or your own server)
+
+# 3. Update apiUrl in embed code to your production backend
+```
+
+### Backend Deployment
+```bash
+# Install production server
+uv pip install gunicorn
+
+# Run with Gunicorn (4 workers)
+gunicorn main_multibot:app -w 4 -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000
+```
+
+### Admin Dashboard Deployment
+```bash
+cd admin && npm run build
+# Serve dist/ folder with nginx or any static hosting service
+```
+
+### Production Checklist
+- [ ] Change admin password in [backend/auth.py](backend/auth.py)
+- [ ] Use strong database passwords
+- [ ] Enable HTTPS/SSL
+- [ ] Configure CORS for your domains
+- [ ] Secure OpenAI API key (environment variables)
+- [ ] Set up database backups (PostgreSQL + SQLite)
+- [ ] Configure rate limiting
+- [ ] Monitor API usage and costs
+- [ ] Set up logging and error tracking
+
+---
+
+## 📚 Project Structure
+
+```
+rag_chatbot_widget/
+├── main_multibot.py        # Multi-bot FastAPI server
+├── load_chunk_embed_ingest.py  # Document processing script
+├── agent.py                # LangChain agent logic
+├── tools.py                # RAG tools
+├── requirements.txt        # Python dependencies
+├── pyproject.toml          # Python project config
+├── docker-compose.yml      # PostgreSQL setup
+├── .env                    # Environment variables
+├── backend/
+│   ├── models.py           # SQLAlchemy models
+│   ├── schemas.py          # Pydantic schemas
+│   ├── database.py         # Database connections
+│   ├── auth.py             # Authentication
+│   ├── bot_services.py     # Bot-scoped services
+│   ├── url_processor.py    # URL ingestion
+│   └── routes/
+│       ├── admin.py        # Admin API routes
+│       └── public.py       # Public API routes
+├── admin/                  # React admin dashboard
+│   ├── package.json
+│   ├── vite.config.js
+│   └── src/
+│       ├── App.jsx
+│       └── pages/
+│           ├── Login.jsx
+│           ├── Dashboard.jsx
+│           ├── BotForm.jsx
+│           └── BotTest.jsx
+├── widget/                 # Embeddable widget
+│   ├── package.json
+│   ├── vite.config.js
+│   ├── demo.html
+│   └── src/
+│       ├── index.jsx
+│       └── components/
+│           ├── ChatButton.jsx
+│           ├── ChatWidget.jsx
+│           ├── ChatWindow.jsx
+│           ├── MessageInput.jsx
+│           └── MessageList.jsx
+├── data/
+│   ├── chatbots.db         # SQLite database
+│   └── avatars/            # Bot avatar images
+├── documents/
+│   ├── raw/                # Place documents here
+│   ├── processed/          # Processed documents
+│   └── uploads/            # Uploaded files
+└── notebooks/              # Jupyter notebooks
+    ├── part_one_docking_langchaindoc_postgres.ipynb
+    └── part_two_agentic_rag.ipynb
+```
+
+---
+
+## 📖 Resources
+
+- [Docling](https://github.com/DS4SD/docling) - Document parsing
+- [LangChain](https://python.langchain.com/) - RAG framework
+- [FastAPI](https://fastapi.tiangolo.com/) - Web framework
+- [pgvector](https://github.com/pgvector/pgvector) - Vector database
+- [OpenAI](https://platform.openai.com/docs) - AI models
+- [uv](https://github.com/astral-sh/uv) - Fast Python package installer
+
+---
+
+**Built with FastAPI, React, LangChain, and OpenAI** 🚀

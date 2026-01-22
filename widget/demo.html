@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Chatbot Widget Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            max-width: 900px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: left;
+        }
+
+        h2 {
+            margin-bottom: 1rem;
+        }
+
+        .code-block {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        .code-block code {
+            color: #61dafb;
+        }
+
+        ol {
+            margin-left: 1.5rem;
+            line-height: 1.8;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        .note {
+            background: rgba(59, 130, 246, 0.2);
+            border-left: 4px solid #3b82f6;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .footer {
+            margin-top: 2rem;
+            opacity: 0.7;
+            font-size: 0.875rem;
+        }
+
+        .highlight {
+            color: #fbbf24;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 RAG Chatbot Widget Demo</h1>
+        <p>Test your AI-powered chatbot widget here!</p>
+
+        <div class="card">
+            <h2>Quick Start Guide</h2>
+            <ol>
+                <li>
+                    <strong>Go to the admin dashboard:</strong> 
+                    <a href="http://localhost:5174" style="color: #61dafb;" target="_blank">http://localhost:5174</a>
+                </li>
+                <li>
+                    <strong>Login</strong> with credentials: <span class="highlight">admin/admin123</span>
+                </li>
+                <li>
+                    <strong>Create a bot</strong> and upload your content (documents, URLs, or text)
+                </li>
+                <li>
+                    <strong>Click "Get Embed Code"</strong> button on your bot
+                </li>
+                <li>
+                    <strong>Paste the embed code</strong> below between the marked comments
+                </li>
+                <li>
+                    <strong>Refresh this page</strong> to see your bot in action!
+                </li>
+            </ol>
+
+            <div class="note">
+                <strong>💡 Tip:</strong> The chatbot widget will appear in the bottom-right corner once you paste the embed code.
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Example Content</h2>
+            <p>This demo page simulates a real website. The chatbot can answer questions about your content.</p>
+            <p>Try asking questions related to the documents you uploaded to your bot!</p>
+            
+            <h3 style="margin-top: 1.5rem;">Sample Questions:</h3>
+            <ul style="margin-left: 1.5rem; line-height: 1.8;">
+                <li>What is this website about?</li>
+                <li>What services do you offer?</li>
+                <li>How can I get started?</li>
+                <li>What are the pricing options?</li>
+            </ul>
+        </div>
+
+        <div class="footer">Built with ❤️ using React, Vite, and Shadow DOM</div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- 📋 PASTE YOUR EMBED CODE FROM ADMIN DASHBOARD HERE -->
+    <!-- ============================================== -->
+    
+    <!-- Example: The embed code will look like this:
+    <script src="http://localhost:5173/widget.js"></script>
+    <script>
+      window.RagChatWidget.init({
+        botId: "your-bot-id",
+        apiKey: "your-api-key",
+        apiUrl: "http://localhost:8000"
+      });
+    </script>
+    -->
+    <!-- Add this to your website's <head> -->
+    <script src="dist/widget.js"></script>
+
+    <!-- Add this before closing </body> -->
+    <script>
+    window.RagChatWidget.init({
+        botId: "d190666b-e8fc-4f5f-9f7f-4f0620b3e2ba",
+        apiKey: "3fa77dc6-54cb-412d-a651-efe18558710b",
+        apiUrl: "http://localhost:8000"
+    });
+    </script>
+</body>
+</html>
